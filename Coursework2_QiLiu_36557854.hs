@@ -64,7 +64,7 @@ traceRay n atoms entry = stepRay startPos startDir True
 -- deduce all atom positions across valid placements of numAtoms atoms
 solveBB :: Int -> Interactions -> Atoms
 solveBB numAtoms interactions
-  | numAtoms <= 0 || null interactions || maxEdgeCoord interactions <= 0 = []
+  | numAtoms <= 0 || interactions == [] || maxEdgeCoord interactions <= 0 = []
   | otherwise = collectPositions [] (chooseAtoms numAtoms candidates)
   where
     gridSize = inferGridSize interactions
@@ -145,5 +145,7 @@ chooseAtoms _ [] = []
 chooseAtoms k (p : rest) = [ p : sub | sub <- chooseAtoms (k - 1) rest ] ++ chooseAtoms k rest
 
 matchesInteractions :: Int -> Interactions -> Atoms -> Bool
-matchesInteractions gridSize interactions atoms =
-  and [ traceRay gridSize atoms entry == mark | (entry, mark) <- interactions ]
+matchesInteractions _ [] _ = True
+matchesInteractions gridSize ((entry, mark) : rest) atoms
+  | traceRay gridSize atoms entry == mark = matchesInteractions gridSize rest atoms
+  | otherwise = False
